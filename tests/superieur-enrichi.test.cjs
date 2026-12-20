@@ -45,7 +45,8 @@ test('Les nouveaux liens des pages statiques et du catalogue existent',()=>{
     const level=read('niveaux/'+c.niveau+'/index.html');
     assert.ok(level.includes('cours/'+c.id+'/index.html'),c.id);
     const page=read('cours/'+c.id+'/index.html');
-    assert.ok(page.includes('Voir la solution'),c.id);
+    assert.ok(page.includes('Voir la résolution expliquée'),c.id);
+    assert.ok(!page.includes('class="block exercice"'),c.id);
   }
 });
 function boot(saved={}){
@@ -92,9 +93,9 @@ test('Navigation interactive et solutions des nouveaux chapitres',()=>{
   for(const c of nouveaux){
     a.go('#/chapitre/'+c.id);
     assert.ok(a.nodes().some(n=>n.tag==='h1'&&n.textContent===c.titre),c.id);
-    const buttons=a.nodes().filter(n=>n.tag==='button'&&n.textContent==='Voir la solution');
-    assert.equal(buttons.length,6,c.id);
-    buttons[0].onclick();assert.equal(buttons[0].textContent,'Masquer la solution',c.id);
+    const summaries=a.nodes().filter(n=>n.tag==='summary'&&n.textContent==='Voir la résolution expliquée');
+    assert.ok(summaries.length>=6,c.id);
+    assert.ok(!a.nodes().some(n=>n.tag==='button'&&n.textContent==='Voir la solution'),c.id);
     a.go('#/niveau/'+c.niveau);
     assert.ok(a.nodes().some(n=>n.href==='#/chapitre/'+c.id),c.id);
   }
@@ -110,4 +111,16 @@ test('Recherche depuis l’accueil, suggestions et filtres de résultats',()=>{
   const type=a.nodes().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Filtrer par type');
   assert.ok(type);type.value='definition';type.onchange();
   assert.ok(a.nodes().some(n=>n.href?.startsWith('#/chapitre/')&&/Définition/.test(n.textContent)));
+});
+
+test('Générateur : choix de niveau, correction et lien vers le cours',()=>{
+  const a=boot();a.go('#/entrainement/premiere/derivee');
+  const level=a.nodes().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Niveau');
+  const family=a.nodes().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Famille de problèmes');
+  assert.equal(level.value,'premiere');assert.equal(family.value,'derivee');
+  const reveal=a.nodes().find(n=>n.tag==='button'&&n.textContent==='Voir la correction');
+  assert.ok(reveal);reveal.onclick();assert.equal(reveal.textContent,'Masquer la correction');
+  assert.ok(a.nodes().some(n=>n.href==='#/chapitre/premiere-derivation'));
+  const next=a.nodes().find(n=>n.tag==='button'&&n.textContent==='Question suivante');assert.ok(next);next.onclick();
+  level.value='licence3';level.onchange();assert.notEqual(family.value,'derivee');
 });

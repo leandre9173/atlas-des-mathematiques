@@ -209,7 +209,7 @@
     }
     const revisionKey='atlas-revisions-v2';
     const reviewItems=chapitres.flatMap(c=>c.sections.map((s,i)=>({c,s,i,key:c.id+'/'+i}))
-      .filter(x=>['definition','theoreme','exercice'].includes(x.s.type)));
+      .filter(x=>['definition','theoreme'].includes(x.s.type)));
     const reviewKeys=new Set(reviewItems.map(x=>x.key));
     function reviewRecords(){return apprentissage.records(storage.read(revisionKey,{}),reviewKeys)}
     function rateReview(key,result,hints=0,competence=''){
@@ -442,7 +442,8 @@
       const toggle=button('Sommaire ▾',()=>{const open=side.className!=='card sidebar is-open';side.className=open?'card sidebar is-open':'card sidebar';toggle.setAttribute('aria-expanded',String(open))},'sidebar-toggle');
       toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','chapterNav');side.append(toggle);
       c.sections.forEach((s,i)=>{
-        const a=link((i+1)+'. '+s.titre,'chapitre/'+encodeURIComponent(id)+'/'+i);
+        const label=s.type==='exercice'?s.titre.replace(/^Exercice\b/i,'Application guidée'):s.titre;
+        const a=link((i+1)+'. '+label,'chapitre/'+encodeURIComponent(id)+'/'+i);
         a.onclick=e=>{
           side.className='card sidebar';toggle.setAttribute('aria-expanded','false');
           if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&location.hash==='#/chapitre/'+encodeURIComponent(id)+'/'+i){
@@ -477,52 +478,31 @@
       if(c.atelier)article.append(link('Ouvrir l’atelier graphique','atelier/'+encodeURIComponent(c.atelier),'button'));
       article.append(link('Besoin d’une explication ?','aide-methode/'+encodeURIComponent(c.id),'button primary'));
       article.append(link('S’entraîner à ce niveau','entrainement/'+c.niveau,'button'));
+      const related=window.AtlasEntrainement?.families.find(f=>f.cours===c.id);
+      if(related)article.append(link('Générer un exercice sur cette notion','entrainement/'+related.niveau+'/'+related.id,'button primary'));
       article.append(button('Imprimer le chapitre',()=>window.print(),'button'));
       const sources=chapterResources(c);if(sources)article.append(sources);
       c.sections.forEach((s,i)=>{
+        // Les anciennes questions deviennent des exemples guidés, corrigés à la demande.
+        if(s.type==='exercice'){
+          const block=el('section','block exemple');block.id='section-'+i;
+          const heading=el('h2','',s.titre.replace(/^Exercice\b/i,'Application guidée'));heading.tabIndex=-1;
+          block.append(el('div','tag','Exemple guidé'),heading,mathText(s.contenu));
+          if(s.solution){
+            const details=el('details','solution');details.append(el('summary','','Voir la résolution expliquée'));
+            if(s.indice)details.append(el('p','muted','Point de départ'),mathText(s.indice));
+            details.append(el('p','muted','Calcul et justification'),mathText(s.solution));
+            details.append(link('Relire le cours de ce chapitre','chapitre/'+encodeURIComponent(c.id),'button'));
+            block.append(details);
+          }
+          article.append(block);return;
+        }
         const block=el('section','block '+s.type);block.id='section-'+i;
         const heading=el('h2','',s.titre);heading.tabIndex=-1;
         block.append(el('div','tag',types[s.type]||s.type),heading);
-        if(s.type==='exercice'){
-          const d=Math.min(3,Math.max(1,Number(s.difficulte)||1));
-          const stars=el('p','stars','★'.repeat(d)+'☆'.repeat(3-d));stars.setAttribute('aria-label','Difficulté '+d+' sur 3');block.append(stars);
-        }
         block.append(mathText(s.contenu));const figure=courseFigure(s.figure);if(figure)block.append(figure);
         if(s.type==='exemple' && s.solution){
-          const correction=el('div','solution');correction.append(el('strong','','Correction'),mathText(s.solution));block.append(correction);
-        }
-        if(s.type==='exercice' && s.reponseNumerique!==undefined){
-          const label=el('label','', 'Votre réponse numérique '),input=el('input');input.type='text';input.inputMode='decimal';label.append(input);
-          const feedback=el('p','muted');feedback.setAttribute('role','status');
-          const check=button('Vérifier',()=>{
-            const raw=input.value.trim().replace(',','.'),value=Number(raw);
-            if(!raw || !Number.isFinite(value)){feedback.textContent='Saisissez un nombre valide.';return}
-            const expected=Number(s.reponseNumerique),tol=Number.isFinite(s.tolerance)?Math.max(0,s.tolerance):1e-8;
-            feedback.textContent=Math.abs(value-expected)<=tol?'Réponse correcte.':'Réponse incorrecte, essayez encore.';
-          });block.append(label,check,feedback);
-        }
-        if(s.type==='exercice' && s.solution){
-          let hints=0;
-          const hintBox=el('div','hint-box'),hintText=el('div');hintText.hidden=true;
-          const conseils={
-            'Algèbre':'Repérez les inconnues, puis cherchez une transformation qui conserve les solutions.',
-            'Analyse':'Identifiez le domaine et les outils du chapitre avant de calculer.',
-            'Géométrie':'Faites un schéma et notez les données utiles.',
-            'Probabilités & Statistiques':'Définissez la population ou les événements et les données de référence.',
-            'Arithmétique':'Repérez les entiers et la relation de divisibilité utile.',
-            'Logique':'Écrivez les hypothèses et la conclusion, puis choisissez un raisonnement.'
-          };
-          const hint=button('Voir un indice',()=>{
-            hints++;
-            hintText.hidden=false;
-            if(hints===1){hintText.append(el('p','muted',s.indice||conseils[c.theme]||'Repérez les données utiles.'));hint.textContent='Voir le début du corrigé'}
-            else{hintText.append(mathText(s.solution.split(/(?<=[.!?])\s+/)[0]));hint.disabled=true}
-          });
-          hintBox.append(hint,hintText);block.append(hintBox);
-          const sol=el('div','solution');sol.hidden=true;sol.append(mathText(s.solution));
-          sol.append(reviewButtons(c.id+'/'+i,()=>hints));
-          const b=button('Voir la solution',()=>{sol.hidden=!sol.hidden;b.textContent=sol.hidden?'Voir la solution':'Masquer la solution';b.setAttribute('aria-expanded',String(!sol.hidden))});
-          b.setAttribute('aria-expanded','false');block.append(b,sol);
+          const correction=el('details','solution');correction.append(el('summary','','Voir la résolution expliquée'),mathText(s.solution));block.append(correction);
         }
         article.append(block);
       });
@@ -762,16 +742,16 @@
       }
       mode.onchange=mount;mount();
     }
-    function trainingPage(initial){
+    function trainingPage(initial,initialFamily){
       const bank=window.AtlasEntrainement;
-      app.append(title('Pratique','Entraînement aléatoire','Choisissez un niveau et une famille de problèmes. Chaque question est générée avec de nouvelles valeurs.'));
+      app.append(title('Pratique','Générateur d’exercices','Choisissez votre niveau, une notion et une difficulté. Chaque nouvelle question utilise des valeurs tirées au hasard.'));
       app.append(link('Automatismes du lycée','automatismes/'+(['seconde','premiere','terminale'].includes(initial)?initial:'premiere'),'button'));
       const panel=el('section','card'),controls=el('div','atelier-controls');
       const level=el('select'),family=el('select'),difficulty=el('select');
       level.setAttribute('aria-label','Niveau');family.setAttribute('aria-label','Famille de problèmes');difficulty.setAttribute('aria-label','Difficulté');
       function options(select,values){select.replaceChildren();for(const [v,t] of values){const o=el('option','',t);o.value=v;select.append(o)}if(values.length)select.value=values[0][0]}
       options(level,niveaux.map(n=>[n.id,n.nom]));
-      if(niveauDe(initial))level.value=initial;
+      level.value=niveauDe(initial)?.id||niveauDe(profil())?.id||'seconde';
       options(difficulty,[['1','★ Facile'],['2','★★ Moyen'],['3','★★★ Difficile']]);
       const body=el('div','section-head'),score=el('p','muted');score.setAttribute('role','status');
       let total=0,correct=0;
@@ -797,13 +777,25 @@
           submit.disabled=true;input.disabled=true;solution.hidden=false;updateScore();
         };
         const solution=el('div','solution');solution.hidden=true;
-        solution.append(el('strong','','Correction'),mathText(q.solution),el('p','', 'Résultat approché : '+window.AtlasMaths.value(q.reponse)));
+        solution.append(el('strong','','Résolution pas à pas'),el('h3','','1. Comprendre la méthode'),el('p','',q.conseil),
+          el('h3','','2. Appliquer aux données'),mathText(q.solution));
+        if(q.calcul)solution.append(mathText(q.calcul));
+        solution.append(el('h3','','3. Lire le résultat'),el('p','', 'Résultat : '+window.AtlasMaths.value(q.reponse)),
+          el('p','muted','Comparez ce résultat avec votre calcul. Pour une valeur non entière, quatre décimales suffisent.'));
+        const course=chapitres.find(c=>c.id===q.cours);
+        if(course)solution.append(link('Revoir le cours : '+course.titre,'chapitre/'+encodeURIComponent(course.id),'button'));
         const reveal=button('Voir la correction',()=>{solution.hidden=!solution.hidden;reveal.textContent=solution.hidden?'Voir la correction':'Masquer la correction'});
         const next=button('Question suivante',()=>{question();body.querySelector('input')?.focus()},'bottom');
         body.append(form,feedback,reveal,solution,next);
       }
       level.onchange=families;family.onchange=question;difficulty.onchange=question;
-      controls.append(level,family,difficulty);panel.append(controls,score,body);app.append(panel);updateScore();families();
+      for(const [text,control] of [['Niveau',level],['Notion',family],['Difficulté',difficulty]]){
+        const label=el('label','',text+' ');label.append(control);controls.append(label);
+      }
+      panel.append(controls,score,body);app.append(panel);updateScore();
+      options(family,bank.families.filter(f=>f.niveau===level.value).map(f=>[f.id,f.titre]));
+      if(bank.families.some(f=>f.id===initialFamily&&f.niveau===level.value))family.value=initialFamily;
+      question();
     }
     function infoPage(page){
       const info=window.ATLAS_INFOS||{};
@@ -1104,7 +1096,7 @@
       if(page!=='recherche')input.value='';
       if(!page)home();else if(page==='niveaux')levelsPage();else if(page==='aide')helpPage();else if(page==='niveau')levelPage(id);else if(page==='chapitre')chapterPage(id);
       else if(page==='revision')revision(id);else if(page==='recherche'){input.value=id||'';search(id||'')}
-      else if(page==='ressources')resourcePage();else if(page==='atelier')atelierPage(id);else if(page==='entrainement')trainingPage(id);
+      else if(page==='ressources')resourcePage();else if(page==='atelier')atelierPage(id);else if(page==='entrainement')trainingPage(id,section);
       else if(page==='programme')programmePage(id);
       else if(page==='diagnostic')diagnosticPage(id);
       else if(page==='diagnostic-theme')diagnosticThemePage(id,section);
