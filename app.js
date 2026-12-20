@@ -67,6 +67,20 @@
       select.value=value;return select;
     }
     function home(){
+      if(!storage.read('atlas-bienvenue-v1',false)){
+        const welcome=el('section','card welcome-level');
+        welcome.setAttribute('aria-label','Bienvenue sur Atlas');
+        welcome.append(el('div','eyebrow','Première visite'),el('h2','','Quel est votre niveau ?'),
+          el('p','muted','Choisissez votre niveau de travail pour retrouver facilement vos cours. Vous pourrez le changer à tout moment. Vous pouvez aussi passer cette étape.'));
+        const select=levelSelect(profil(),true);
+        const actions=el('div','info-links');
+        const save=button('Enregistrer mon niveau',()=>{
+          if(!niveauDe(select.value)){select.focus();return}
+          storage.write('atlas-profil',select.value);storage.write('atlas-bienvenue-v1',true);route();
+        },'button primary');
+        const skip=button('Passer cette étape',()=>{storage.write('atlas-bienvenue-v1',true);route()},'button');
+        actions.append(select,save,skip);welcome.append(actions);app.append(welcome);
+      }
       const hero=el('section','hero');hero.append(el('div','eyebrow','Parcours de formation'),el('h1','','Les mathématiques, du lycée à la recherche.'),el('p','muted','Explorez les niveaux, étudiez les cours et entraînez-vous à votre rythme. Retrouvez votre progression à chaque visite.'));app.append(hero);
       const start=el('section','card start-guide');start.append(el('h2','','Par où commencer ?'),el('p','muted','Choisissez votre objectif pour trouver rapidement la bonne page.'));
       const choices=el('div','start-choices');
