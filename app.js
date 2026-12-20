@@ -81,7 +81,12 @@
         const skip=button('Passer cette étape',()=>{storage.write('atlas-bienvenue-v1',true);route()},'button');
         actions.append(select,save,skip);welcome.append(actions);app.append(welcome);
       }
-      const hero=el('section','hero');hero.append(el('div','eyebrow','Parcours de formation'),el('h1','','Les mathématiques, du lycée à la recherche.'),el('p','muted','Explorez les niveaux, étudiez les cours et entraînez-vous à votre rythme. Retrouvez votre progression à chaque visite.'));app.append(hero);
+      const hero=el('section','hero home-hero');hero.append(el('div','eyebrow','Parcours de formation'),el('h1','','Les mathématiques, du lycée à la recherche.'),el('p','muted','Explorez les niveaux, étudiez les cours et entraînez-vous à votre rythme.'));
+      hero.append(notionForm('home'));
+      const ideas=el('div','search-ideas');ideas.append(el('span','muted small','Exemples de recherche'));
+      for(const q of ['Dérivation','Probabilités conditionnelles','Espaces vectoriels','Intégration de Lebesgue'])
+        ideas.append(link(q,'recherche/'+encodeURIComponent(q),'search-chip'));
+      hero.append(ideas);app.append(hero);
       const start=el('section','card start-guide');start.append(el('h2','','Par où commencer ?'),el('p','muted','Choisissez votre objectif pour trouver rapidement la bonne page.'));
       const choices=el('div','start-choices');
       for(const [label,desc,route] of [
@@ -572,18 +577,70 @@
     }
     const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     let searchIndex=null;
+    function notionIndex(){
+      if(!searchIndex)searchIndex=window.AtlasNotions.indexer(chapitres);
+      return searchIndex;
+    }
+    function notionRoute(d){return 'chapitre/'+encodeURIComponent(d.id)+(d.section===null?'':'/'+d.section)}
+    function notionForm(context,value=''){
+      const form=el('form','notion-search notion-search-'+context);
+      form.setAttribute('role','search');
+      const label=el('label','',context==='home'?'Quelle notion souhaitez-vous apprendre ?':'Rechercher une notion');
+      const field=el('input');field.type='search';field.value=value;field.placeholder='Ex. : dérivée, matrices, convergence…';
+      label.append(field);const row=el('div','notion-search-row');row.append(label);
+      const submit=el('button','button primary','Rechercher');submit.type='submit';row.append(submit);form.append(row);
+      attachSuggestions(form,field);
+      form.onsubmit=e=>{e.preventDefault();goSearch(field.value)};
+      return form;
+    }
+    function goSearch(value){
+      const q=String(value||'').trim();if(!q)return;
+      const hash='#/recherche/'+encodeURIComponent(q);
+      if(location.hash===hash)route();else location.hash=hash;
+    }
+    function attachSuggestions(form,field){
+      const box=el('div','notion-suggestions');box.hidden=true;form.append(box);
+      function clear(){box.replaceChildren();box.hidden=true}
+      field.oninput=()=>{
+        clear();const q=field.value.trim();if(q.length<2)return;
+        const found=window.AtlasNotions.chercher(notionIndex(),q),seen=new Set();
+        const picks=found.filter(d=>{if(seen.has(d.id))return false;seen.add(d.id);return true}).slice(0,5);
+        if(!picks.length)return;
+        box.append(el('div','suggestion-heading','Cours et notions'));
+        for(const d of picks){const a=link('',notionRoute(d),'suggestion-link');a.append(el('strong','',d.titre),el('span','muted small',niveauDe(d.niveau)?.nom||''));a.onclick=()=>{box.hidden=true};box.append(a)}
+        box.hidden=false;
+      };
+      form.onfocusout=e=>{if(!form.contains(e.relatedTarget))clear()};
+      form.onkeydown=e=>{if(e.key==='Escape'){clear();field.focus()}};
+    }
     function search(q){
-      app.append(title('Recherche','Résultats',q?'Mot-clé · '+q:'Saisissez un mot-clé dans le champ de recherche.'));
-      const filter=levelSelect(profil(),true),list=el('div','list section-head');
-      app.append(filter,list);
-      if(!searchIndex)searchIndex=apprentissage.indexer(chapitres,Object.fromEntries(niveaux.map(n=>[n.id,n.nom])));
-      function paint(){
-        list.replaceChildren();if(!q.trim())return;
-        const ids=apprentissage.chercher(searchIndex,q,filter.value);
-        for(const id of ids){const c=chapitres.find(x=>x.id===id);if(c)list.append(chapterCard(c))}
-        if(!ids.length)list.append(el('p','empty','Aucun chapitre ne correspond à cette recherche.'));
+      app.append(title('Bibliothèque','Rechercher une notion','Retrouvez un cours, une définition ou un théorème dans tous les niveaux.'));
+      app.append(notionForm('results',q));
+      const filters=el('div','search-filters card'),level=levelSelect('',true),theme=el('select'),type=el('select');
+      theme.setAttribute('aria-label','Filtrer par thème');type.setAttribute('aria-label','Filtrer par type');
+      for(const [select,options] of [[theme,[['','Tous les thèmes'],...themes.map(t=>[t,t])]],[type,[['','Tous les contenus'],['chapitre','Chapitres'],['definition','Définitions'],['theoreme','Théorèmes'],['methode','Méthodes'],['exemple','Exemples'],['cours','Cours']]]]){
+        for(const [v,t] of options){const o=el('option','',t);o.value=v;select.append(o)}select.value='';
       }
-      filter.onchange=paint;paint();
+      for(const [label,control] of [['Niveau',level],['Thème',theme],['Contenu',type]]){const l=el('label','',label);l.append(control);filters.append(l)}
+      const status=el('p','muted search-count');status.setAttribute('role','status');
+      const list=el('div','notion-results');app.append(filters,status,list);
+      function paint(limit=40){
+        list.replaceChildren();
+        if(!q.trim()){status.textContent='Saisissez une notion pour commencer.';return}
+        const found=window.AtlasNotions.chercher(notionIndex(),q,{niveau:level.value,theme:theme.value,type:type.value});
+        status.textContent=found.length+' résultat'+(found.length!==1?'s':'')+' pour « '+q+' »';
+        for(const d of found.slice(0,limit)){
+          const a=link('',notionRoute(d),'card notion-result');
+          const meta=el('div','result-meta');meta.append(el('span','pill',d.type==='chapitre'?'Chapitre':types[d.type]||d.type),el('span','muted small',niveauDe(d.niveau)?.nom||''),el('span','muted small',d.theme));
+          a.append(meta,el('h2','',d.titre));
+          if(d.type!=='chapitre')a.append(el('p','muted small','Dans « '+d.chapitre+' »'));
+          if(d.extrait){const preview=mathText(d.extrait);preview.className='math-text result-excerpt';a.append(preview)}
+          list.append(a);
+        }
+        if(!found.length)list.append(el('p','empty','Aucun résultat. Essayez un mot plus court ou retirez un filtre.'));
+        if(found.length>limit)list.append(button('Afficher davantage',()=>paint(limit+40),'button'));
+      }
+      level.onchange=theme.onchange=type.onchange=()=>paint();paint();
     }
     function missing(){app.append(el('p','empty','Page introuvable.'),link('Retour à l’accueil','','button'))}
     const ressources = window.ATLAS_RESSOURCES || [];
@@ -1076,11 +1133,9 @@
       }else window.scrollTo(0,0);
     }
     const input=document.getElementById('searchInput');
-    document.getElementById('searchForm').onsubmit=e=>{
-      e.preventDefault();const q=input.value.trim();if(!q)return;
-      const hash='#/recherche/'+encodeURIComponent(q);
-      if(location.hash===hash)route();else location.hash=hash;
-    };
+    const headerSearch=document.getElementById('searchForm');
+    attachSuggestions(headerSearch,input);
+    headerSearch.onsubmit=e=>{e.preventDefault();goSearch(input.value)};
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'){const menu=document.getElementById('toolsMenu');if(menu?.open){menu.open=false;menu.querySelector('summary')?.focus();return}}
       if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName)&&!e.target?.isContentEditable){

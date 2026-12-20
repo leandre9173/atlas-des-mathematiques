@@ -99,3 +99,15 @@ test('Navigation interactive et solutions des nouveaux chapitres',()=>{
     assert.ok(a.nodes().some(n=>n.href==='#/chapitre/'+c.id),c.id);
   }
 });
+test('Recherche depuis l’accueil, suggestions et filtres de résultats',()=>{
+  const a=boot(),field=a.nodes().find(n=>n.tag==='input'&&n.placeholder?.includes('dérivée'));
+  assert.ok(field);field.value='dérivée';field.oninput();
+  assert.ok(a.nodes().some(n=>n.href==='#/chapitre/premiere-derivation'));
+  const form=a.nodes().find(n=>n.tag==='form'&&n.className.includes('notion-search-home'));
+  form.onsubmit({preventDefault(){}});
+  assert.equal(a.location.hash,'#/recherche/d%C3%A9riv%C3%A9e');
+  a.go('#/recherche/d%C3%A9riv%C3%A9e');
+  const type=a.nodes().find(n=>n.tag==='select'&&n.attributes['aria-label']==='Filtrer par type');
+  assert.ok(type);type.value='definition';type.onchange();
+  assert.ok(a.nodes().some(n=>n.href?.startsWith('#/chapitre/')&&/Définition/.test(n.textContent)));
+});
