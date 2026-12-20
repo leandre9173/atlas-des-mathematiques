@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Atlas des mathématiques</title>
+  <!-- KaTeX 0.16.22, copie locale du paquet officiel. jsDelivr sert de secours. -->
+  <script src="chargement.js"></script>
+  <link id="katexStyles" rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Cours, exercices corrigés et ateliers de mathématiques, de la Seconde à la recherche.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Atlas des mathématiques">
+  <meta property="og:description" content="Cours, exercices corrigés et ateliers de mathématiques, de la Seconde à la recherche.">
+  <meta property="og:image" content="apercu.png">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip-link" id="skipLink" href="#app">Aller au contenu</a>
+  <header><div class="bar">
+    <a class="brand" href="#/" aria-label="Accueil Atlas des mathématiques"><span class="mark">∑</span><span>Atlas des mathématiques</span></a>
+    <form class="search" id="searchForm" role="search"><input id="searchInput" type="search" placeholder="Rechercher un chapitre…" aria-label="Rechercher dans les chapitres"></form>
+    <nav class="nav" aria-label="Navigation principale"><a class="button" href="#/">Accueil</a><a class="button help-link" href="#/aide">Aide du site</a><details class="nav-menu" id="toolsMenu"><summary>Outils</summary><div class="nav-menu-items"><a href="#/programme">Programme lycée</a><a href="#/revision">Révision</a><a href="#/entrainement">Entraînement</a><a href="#/evaluations">Évaluations et moyenne</a><a href="#/aide-methode">Explication pas à pas</a><a href="#/atelier">Atelier</a><a href="#/ressources">Ressources</a><a href="#/progression">Ma progression</a></div></details><button id="themeButton" type="button" aria-label="Changer le thème">Mode sombre</button></nav>
+  </div></header>
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <a href="#/">Accueil</a><a href="#/revision">Réviser</a><a href="#/recherche">Recherche</a><a href="#/progression">Progrès</a><a href="#/aide">Aide</a>
+  </nav>
+  <p id="storageNotice" class="storage-notice" role="status" hidden>Le stockage local est indisponible. La progression et le thème pourront être perdus à la fermeture de cette page.</p>
+  <div id="routeStatus" class="visually-hidden" role="status" aria-live="polite"></div>
+  <main id="app" class="wrap" tabindex="-1"><noscript>Activez JavaScript pour utiliser les cours interactifs. Sur la version publiée, vous pouvez aussi consulter l’index statique des cours en bas de page.</noscript></main>
+  <footer>Atlas des mathématiques · Progression enregistrée sur cet appareil<nav aria-label="Informations"><a href="#/apropos">À propos</a> · <a href="#/mentions">Mentions légales</a> · <a href="#/contact">Contact</a></nav></footer>
+  <details class="wrap"><summary>Index des cours et niveaux</summary><ul><li><a href="niveaux/seconde/index.html">Seconde</a></li><li><a href="niveaux/premiere/index.html">Première (spécialité)</a></li><li><a href="niveaux/terminale/index.html">Terminale (spécialité + maths expertes)</a></li><li><a href="niveaux/licence12/index.html">Prépa / Licence 1-2</a></li><li><a href="niveaux/licence3/index.html">Licence 3 / Master</a></li><li><a href="niveaux/avance/index.html">Niveau avancé</a></li><li><a href="cours/seconde-fonctions-reference/index.html">Les fonctions de référence</a></li><li><a href="cours/premiere-suites-numeriques/index.html">Les suites numériques</a></li><li><a href="cours/seconde-calcul-litteral/index.html">Calcul littéral et identités</a></li><li><a href="cours/seconde-equations/index.html">Équations et inéquations du premier degré</a></li><li><a href="cours/seconde-vecteurs/index.html">Vecteurs du plan</a></li><li><a href="cours/seconde-repere/index.html">Repérage et distances</a></li><li><a href="cours/seconde-statistiques/index.html">Statistiques descriptives</a></li><li><a href="cours/seconde-probabilites/index.html">Probabilités sur un univers fini</a></li><li><a href="cours/seconde-divisibilite/index.html">Divisibilité et nombres premiers</a></li><li><a href="cours/seconde-logique/index.html">Ensembles et logique</a></li><li><a href="cours/seconde-proportions/index.html">Proportions et évolutions</a></li><li><a href="cours/seconde-triangles/index.html">Triangles rectangles et trigonométrie</a></li><li><a href="cours/seconde-fonctions-variations/index.html">Variations et lecture graphique</a></li><li><a href="cours/seconde-reels-intervalles/index.html">Réels, intervalles et valeur absolue</a></li><li><a href="cours/seconde-droites-coordonnees/index.html">Droites et équations dans le plan</a></li><li><a href="cours/seconde-donnees-croisees/index.html">Croiser deux caractères statistiques</a></li><li><a href="cours/seconde-programmation-boucles/index.html">Variables, boucles et simulations</a></li><li><a href="cours/seconde-fonctions-affines/index.html">Fonctions affines et modèles de coût</a></li><li><a href="cours/seconde-homotheties/index.html">Agrandissements et homothéties</a></li><li><a href="cours/premiere-second-degre/index.html">Polynômes du second degré</a></li><li><a href="cours/premiere-derivation/index.html">Dérivation et variations</a></li><li><a href="cours/premiere-exponentielle/index.html">Fonction exponentielle</a></li><li><a href="cours/premiere-trigonometrie/index.html">Trigonométrie sur le cercle</a></li><li><a href="cours/premiere-produit-scalaire/index.html">Produit scalaire et orthogonalité</a></li><li><a href="cours/premiere-conditionnelles/index.html">Probabilités conditionnelles</a></li><li><a href="cours/premiere-variables/index.html">Variables aléatoires et espérance</a></li><li><a href="cours/premiere-algorithmique/index.html">Algorithmique et logique des boucles</a></li><li><a href="cours/premiere-statistique-variables/index.html">Dispersion et séries pondérées</a></li><li><a href="cours/premiere-polynomes-variations/index.html">Optimisation du second degré</a></li><li><a href="cours/premiere-pgcd/index.html">Divisibilité et Bézout · approfondissement</a></li><li><a href="cours/premiere-variations-composees/index.html">Variations d’une fonction composée</a></li><li><a href="cours/premiere-suites-recursives/index.html">Suites définies par récurrence</a></li><li><a href="cours/premiere-arbres-probabilites/index.html">Arbres pondérés et probabilités totales</a></li><li><a href="cours/premiere-variations-derivee/index.html">Tangentes et optimisation par dérivation</a></li><li><a href="cours/terminale-limites/index.html">Limites de fonctions</a></li><li><a href="cours/terminale-integrales/index.html">Intégration</a></li><li><a href="cours/terminale-logarithme/index.html">Logarithme népérien</a></li><li><a href="cours/terminale-convexite/index.html">Convexité et tangentes</a></li><li><a href="cours/terminale-suites-limites/index.html">Convergence des suites</a></li><li><a href="cours/terminale-bernoulli/index.html">Schéma de Bernoulli</a></li><li><a href="cours/terminale-complexes/index.html">Nombres complexes · maths expertes</a></li><li><a href="cours/terminale-congruences/index.html">Arithmétique · maths expertes</a></li><li><a href="cours/terminale-matrices/index.html">Matrices et graphes · maths expertes</a></li><li><a href="cours/terminale-espace/index.html">Géométrie dans l’espace</a></li><li><a href="cours/terminale-equations-differentielles/index.html">Équations différentielles linéaires simples</a></li><li><a href="cours/terminale-denombrement/index.html">Dénombrement et coefficients binomiaux</a></li><li><a href="cours/terminale-recurrence/index.html">Démonstration par récurrence</a></li><li><a href="cours/terminale-logique/index.html">Implications, quantificateurs et contre-exemples</a></li><li><a href="cours/terminale-continuite-tvi/index.html">Continuité et théorème des valeurs intermédiaires</a></li><li><a href="cours/terminale-concentration/index.html">Concentration et loi des grands nombres</a></li><li><a href="cours/terminale-primitives/index.html">Primitives et calcul d’aires</a></li><li><a href="cours/terminale-dichotomie/index.html">Approximations et dichotomie</a></li><li><a href="cours/terminale-projections-espace/index.html">Orthogonalité et projections dans l’espace</a></li><li><a href="cours/terminale-exponentielle-limites/index.html">Limites et croissances comparées</a></li><li><a href="cours/terminale-loi-binomiale/index.html">Loi binomiale et seuils</a></li><li><a href="cours/licence12-suites-series/index.html">Séries numériques</a></li><li><a href="cours/licence12-integration/index.html">Intégration par parties</a></li><li><a href="cours/licence12-gauss/index.html">Systèmes linéaires et pivot de Gauss</a></li><li><a href="cours/licence12-valeurs-propres/index.html">Valeurs propres et diagonalisation</a></li><li><a href="cours/licence12-probabilites/index.html">Variance et indépendance</a></li><li><a href="cours/licence12-euclide/index.html">Bézout et algorithme d’Euclide</a></li><li><a href="cours/licence12-espaces-euclidiens/index.html">Projection orthogonale</a></li><li><a href="cours/licence12-recurrence/index.html">Récurrence et quantificateurs</a></li><li><a href="cours/licence12-fourier/index.html">Séries de Fourier élémentaires</a></li><li><a href="cours/licence12-edo/index.html">Équations différentielles et facteur intégrant</a></li><li><a href="cours/licence3-topologie/index.html">Espaces métriques et continuité</a></li><li><a href="cours/licence3-lebesgue/index.html">Mesure et intégration de Lebesgue</a></li><li><a href="cours/licence3-groupes/index.html">Groupes et morphismes</a></li><li><a href="cours/licence3-anneaux/index.html">Anneaux et polynômes</a></li><li><a href="cours/licence3-complexe/index.html">Analyse complexe</a></li><li><a href="cours/licence3-fonctionnelle/index.html">Espaces normés et convergence</a></li><li><a href="cours/licence3-probabilites/index.html">Convergences probabilistes</a></li><li><a href="cours/licence3-arithmetique/index.html">Théorème chinois des restes</a></li><li><a href="cours/licence3-formes-quadratiques/index.html">Formes quadratiques</a></li><li><a href="cours/licence3-logique/index.html">Logique et démonstration</a></li><li><a href="cours/licence3-convergence-dominee/index.html">Théorème de convergence dominée</a></li><li><a href="cours/licence3-corps-extensions/index.html">Corps et extensions</a></li><li><a href="cours/avance-varietes/index.html">Variétés et espaces tangents</a></li><li><a href="cours/avance-formes-diff/index.html">Formes différentielles et Stokes</a></li><li><a href="cours/avance-nombres/index.html">Valuations et factorisation</a></li><li><a href="cours/avance-categories/index.html">Catégories et foncteurs</a></li><li><a href="cours/avance-distributions/index.html">Distributions et dérivation faible</a></li><li><a href="cours/avance-hilbert/index.html">Espaces de Hilbert et projection</a></li><li><a href="cours/avance-homologie/index.html">Homologie simpliciale</a></li><li><a href="cours/avance-martingales/index.html">Martingales et information</a></li><li><a href="cours/avance-preuves-lean/index.html">Formalisation des preuves et Lean</a></li><li><a href="cours/avance-courbes-algebriques/index.html">Courbes algébriques et singularités</a></li><li><a href="cours/avance-nombres-premiers/index.html">Congruences et petit théorème de Fermat</a></li><li><a href="cours/avance-modules/index.html">Modules et applications linéaires sur un anneau</a></li><li><a href="cours/avance-galois/index.html">Théorie de Galois · exemples quadratiques</a></li><li><a href="cours/licence12-applications-lineaires/index.html">Applications linéaires et matrices</a></li><li><a href="cours/licence12-series-entieres/index.html">Séries entières et rayon de convergence</a></li><li><a href="cours/licence12-integrales-impropres/index.html">Intégrales impropres</a></li><li><a href="cours/licence3-mesure/index.html">Mesures et intégration de Lebesgue</a></li><li><a href="cours/licence3-holomorphie/index.html">Holomorphie et intégrale de Cauchy</a></li><li><a href="cours/licence3-espaces-quotients/index.html">Espaces vectoriels quotients</a></li><li><a href="cours/avance-foncteurs/index.html">Foncteurs et transformations naturelles</a></li><li><a href="cours/avance-connexions/index.html">Connexions et dérivation covariante</a></li></ul></details>
+  <script src="vendor/katex/katex.min.js" id="katexScript" defer></script>
+  <script src="ressources.js" defer></script>
+  <script src="catalogue.js" defer></script>
+  <script src="programme.js" defer></script>
+  <script src="apprentissage.js" defer></script>
+  <script src="outils-etude.js" defer></script>
+  <script src="format.js" defer></script>
+  <script src="atelier-maths.js" defer></script>
+  <script src="entrainement.js" defer></script>
+  <script src="infos-site.js" defer></script>
+  <!-- LISTE DES CHAPITRES : ajouter ici une balise script par nouveau chapitre. -->
+  <script src="chapitres/seconde-fonctions-reference.js" defer></script>
+  <script src="chapitres/premiere-suites-numeriques.js" defer></script>
+  <!-- CONTENUS ENRICHIS DEBUT -->
+  <script src="chapitres/seconde-calcul-litteral.js" defer></script>
+  <script src="chapitres/seconde-equations.js" defer></script>
+  <script src="chapitres/seconde-vecteurs.js" defer></script>
+  <script src="chapitres/seconde-repere.js" defer></script>
+  <script src="chapitres/seconde-statistiques.js" defer></script>
+  <script src="chapitres/seconde-probabilites.js" defer></script>
+  <script src="chapitres/seconde-divisibilite.js" defer></script>
+  <script src="chapitres/seconde-logique.js" defer></script>
+  <script src="chapitres/seconde-proportions.js" defer></script>
+  <script src="chapitres/seconde-triangles.js" defer></script>
+  <script src="chapitres/seconde-fonctions-variations.js" defer></script>
+  <script src="chapitres/seconde-reels-intervalles.js" defer></script>
+  <script src="chapitres/seconde-droites-coordonnees.js" defer></script>
+  <script src="chapitres/seconde-donnees-croisees.js" defer></script>
+  <script src="chapitres/seconde-programmation-boucles.js" defer></script>
+  <script src="chapitres/seconde-fonctions-affines.js" defer></script>
+  <script src="chapitres/seconde-homotheties.js" defer></script>
+  <script src="chapitres/premiere-second-degre.js" defer></script>
+  <script src="chapitres/premiere-derivation.js" defer></script>
+  <script src="chapitres/premiere-exponentielle.js" defer></script>
+  <script src="chapitres/premiere-trigonometrie.js" defer></script>
+  <script src="chapitres/premiere-produit-scalaire.js" defer></script>
+  <script src="chapitres/premiere-conditionnelles.js" defer></script>
+  <script src="chapitres/premiere-variables.js" defer></script>
+  <script src="chapitres/premiere-algorithmique.js" defer></script>
+  <script src="chapitres/premiere-statistique-variables.js" defer></script>
+  <script src="chapitres/premiere-polynomes-variations.js" defer></script>
+  <script src="chapitres/premiere-pgcd.js" defer></script>
+  <script src="chapitres/premiere-variations-composees.js" defer></script>
+  <script src="chapitres/premiere-suites-recursives.js" defer></script>
+  <script src="chapitres/premiere-arbres-probabilites.js" defer></script>
+  <script src="chapitres/premiere-variations-derivee.js" defer></script>
+  <script src="chapitres/terminale-limites.js" defer></script>
+  <script src="chapitres/terminale-integrales.js" defer></script>
+  <script src="chapitres/terminale-logarithme.js" defer></script>
+  <script src="chapitres/terminale-convexite.js" defer></script>
+  <script src="chapitres/terminale-suites-limites.js" defer></script>
+  <script src="chapitres/terminale-bernoulli.js" defer></script>
+  <script src="chapitres/terminale-complexes.js" defer></script>
+  <script src="chapitres/terminale-congruences.js" defer></script>
+  <script src="chapitres/terminale-matrices.js" defer></script>
+  <script src="chapitres/terminale-espace.js" defer></script>
+  <script src="chapitres/terminale-equations-differentielles.js" defer></script>
+  <script src="chapitres/terminale-denombrement.js" defer></script>
+  <script src="chapitres/terminale-recurrence.js" defer></script>
+  <script src="chapitres/terminale-logique.js" defer></script>
+  <script src="chapitres/terminale-continuite-tvi.js" defer></script>
+  <script src="chapitres/terminale-concentration.js" defer></script>
+  <script src="chapitres/terminale-primitives.js" defer></script>
+  <script src="chapitres/terminale-dichotomie.js" defer></script>
+  <script src="chapitres/terminale-projections-espace.js" defer></script>
+  <script src="chapitres/terminale-exponentielle-limites.js" defer></script>
+  <script src="chapitres/terminale-loi-binomiale.js" defer></script>
+  <script src="chapitres/licence12-suites-series.js" defer></script>
+  <script src="chapitres/licence12-integration.js" defer></script>
+  <script src="chapitres/licence12-gauss.js" defer></script>
+  <script src="chapitres/licence12-valeurs-propres.js" defer></script>
+  <script src="chapitres/licence12-probabilites.js" defer></script>
+  <script src="chapitres/licence12-euclide.js" defer></script>
+  <script src="chapitres/licence12-espaces-euclidiens.js" defer></script>
+  <script src="chapitres/licence12-recurrence.js" defer></script>
+  <script src="chapitres/licence12-fourier.js" defer></script>
+  <script src="chapitres/licence12-edo.js" defer></script>
+  <script src="chapitres/licence3-topologie.js" defer></script>
+  <script src="chapitres/licence3-lebesgue.js" defer></script>
+  <script src="chapitres/licence3-groupes.js" defer></script>
+  <script src="chapitres/licence3-anneaux.js" defer></script>
+  <script src="chapitres/licence3-complexe.js" defer></script>
+  <script src="chapitres/licence3-fonctionnelle.js" defer></script>
+  <script src="chapitres/licence3-probabilites.js" defer></script>
+  <script src="chapitres/licence3-arithmetique.js" defer></script>
+  <script src="chapitres/licence3-formes-quadratiques.js" defer></script>
+  <script src="chapitres/licence3-logique.js" defer></script>
+  <script src="chapitres/licence3-convergence-dominee.js" defer></script>
+  <script src="chapitres/licence3-corps-extensions.js" defer></script>
+  <script src="chapitres/avance-varietes.js" defer></script>
+  <script src="chapitres/avance-formes-diff.js" defer></script>
+  <script src="chapitres/avance-nombres.js" defer></script>
+  <script src="chapitres/avance-categories.js" defer></script>
+  <script src="chapitres/avance-distributions.js" defer></script>
+  <script src="chapitres/avance-hilbert.js" defer></script>
+  <script src="chapitres/avance-homologie.js" defer></script>
+  <script src="chapitres/avance-martingales.js" defer></script>
+  <script src="chapitres/avance-preuves-lean.js" defer></script>
+  <script src="chapitres/avance-courbes-algebriques.js" defer></script>
+  <script src="chapitres/avance-nombres-premiers.js" defer></script>
+  <script src="chapitres/avance-modules.js" defer></script>
+  <script src="chapitres/avance-galois.js" defer></script>
+  <!-- CONTENUS ENRICHIS FIN -->
+  <script src="chapitres/licence12-applications-lineaires.js" defer></script>
+  <script src="chapitres/licence12-series-entieres.js" defer></script>
+  <script src="chapitres/licence12-integrales-impropres.js" defer></script>
+  <script src="chapitres/licence3-mesure.js" defer></script>
+  <script src="chapitres/licence3-holomorphie.js" defer></script>
+  <script src="chapitres/licence3-espaces-quotients.js" defer></script>
+  <script src="chapitres/avance-foncteurs.js" defer></script>
+  <script src="chapitres/avance-connexions.js" defer></script>
+  <!-- Fin de la liste des chapitres. -->
+  <script src="app.js" defer></script>
+</body>
+</html>
